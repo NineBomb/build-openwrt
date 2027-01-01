@@ -1,0 +1,33 @@
+name: generate full config
+
+on:
+  workflow_dispatch:
+
+jobs:
+  genconfig:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Clone Lean source
+        run: git clone --depth 1 https://github.com/coolsnowwolf/lede openwrt
+
+      - name: Install feeds
+        run: |
+          cd openwrt
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Apply config and make defconfig
+        run: |
+          cd openwrt
+          curl -sL https://raw.githubusercontent.com/NineBomb/build-openwrt/master/configs/x86-64-lean.config > .config
+          make defconfig
+
+      - name: Upload config to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp openwrt/.config full-config.txt
+          gh release create full-config-lean full-config.txt \
+            --title "Full resolved config (lean x86-64)" \
+            --notes "make defconfig 展开后的全量 .config，基于 configs/x86-64-lean.config" || \
+          gh release upload full-config-lean full-config.txt --clobber
