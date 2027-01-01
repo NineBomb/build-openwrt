@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp openwrt/.config full-config.txt
-          gh release create full-config-lean full-config.txt \
+          gh release create full-config-lean full-config.txt --repo ${{ github.repository }} \
             --title "Full resolved config (lean x86-64)" \
             --notes "make defconfig 展开后的全量 .config，基于 configs/x86-64-lean.config" || \
-          gh release upload full-config-lean full-config.txt --clobber
+          gh release upload full-config-lean full-config.txt --repo ${{ github.repository }} --clobber
