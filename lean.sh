@@ -302,6 +302,9 @@ add_custom_packages() {
     # 基础插件
     git_clone https://github.com/stevenjoezhang/luci-app-adguardhome
     clone_dir https://github.com/sirpdboy/luci-app-ddns-go ddns-go luci-app-ddns-go
+    # 网页测速 (LibreSpeed Go 后端 speedtest-go)
+    git_clone https://github.com/Vibestellar/speedtest-web
+    git_clone https://github.com/Vibestellar/luci-app-speedtest-web
     clone_all https://github.com/sbwml/luci-app-openlist2
     clone_all https://github.com/sbwml/luci-app-mosdns
     git_clone https://github.com/sbwml/packages_lang_golang golang
@@ -374,7 +377,10 @@ apply_custom_settings() {
     #     sed -i 's|/bin/login|/bin/login -f root|g' feeds/packages/utils/ttyd/files/ttyd.config
 
     # 设置root用户密码为空
-    # sed -i '/CYXluq4wUazHjmCDBCqXF/d' package/lean/default-settings/files/zzz-default-settings 
+    # sed -i '/CYXluq4wUazHjmCDBCqXF/d' package/lean/default-settings/files/zzz-default-settings
+
+    # [tuned] 固化 root 密码 (2027-01-02): 把 Lean 默认 password 的 MD5 哈希替换为专用 SHA-512 哈希
+    sed -i 's|\$1\$V4UetPzk\$CYXluq4wUazHjmCDBCqXF\.|$6$R9kx7Wq2$HLxVAO8Ty7JA7GRieuEHYBoqMmlVzKQRE9Z1HcK.OTC6dk3WGWUw9mD0XAZXT/7xPmPmTZN3Zf2s0sclYruBY1|g' package/lean/default-settings/files/zzz-default-settings
     
     # 更改argon主题背景
     cp -f $GITHUB_WORKSPACE/images/bg1.webp feeds/luci/themes/luci-theme-argon/htdocs/luci-static/argon/img/bg1.webp
